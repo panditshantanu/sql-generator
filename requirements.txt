@@ -11,6 +11,7 @@ pathlib2>=2.3.7
 openai>=1.0.0        # OpenAI GPT models
 anthropic>=0.8.0     # Anthropic Claude models
 requests>=2.28.0     # For local LLM integration
+sqlparse>=0.4.3      # SQL validation and parsing
 
 ## Optional Dependencies
 langchain>=0.1.0  # For advanced prompt templating

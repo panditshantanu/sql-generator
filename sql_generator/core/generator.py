@@ -5,6 +5,7 @@ from pathlib import Path
 import logging
 
 from .exceptions import SQLGeneratorError, SchemaValidationError
+from .sql_validator import SQLValidator, ValidationLevel, ValidationResult, ValidationSeverity
 from ..schema.semantic_schema import SemanticSchema
 from ..schema.schema_embedder import SchemaEmbedder
 from ..schema.vector_store import VectorStore
@@ -14,9 +15,10 @@ from ..utils.config_manager import get_config
 
 
 class SQLResult:
-    """Container for SQL generation results."""
+    """Container for SQL generation results with validation."""
     
-    def __init__(self, sql: str, confidence: float = 0.0, metadata: Optional[Dict] = None, prompt: Optional[str] = None):
+    def __init__(self, sql: str, confidence: float = 0.0, metadata: Optional[Dict] = None, 
+                 prompt: Optional[str] = None, validation: Optional[ValidationResult] = None):
         """
         Initialize SQL result.
         
@@ -25,22 +27,37 @@ class SQLResult:
             confidence: Confidence score (0.0 to 1.0)
             metadata: Additional metadata about the generation
             prompt: The prompt that was generated for the LLM
+            validation: SQL validation result
         """
         self.sql = sql  # Note: This might contain a prompt instead of SQL
         self.confidence = confidence
         self.metadata = metadata or {}
         self.prompt = prompt
+        self.validation = validation
     
     @property
     def sql_query(self):
-        """Alias for sql attribute for compatibility."""
+        """Alias for sql attribute for compatibility. Returns validated SQL if available."""
+        # Return validated/corrected SQL if available and valid
+        if self.validation and self.validation.corrected_sql and not self.validation.has_errors:
+            return self.validation.corrected_sql
         return self.sql
+    
+    @property
+    def is_valid(self) -> bool:
+        """Check if SQL passed validation."""
+        return self.validation is None or self.validation.is_valid
+    
+    @property
+    def validation_issues(self) -> List:
+        """Get validation issues if any."""
+        return self.validation.issues if self.validation else []
     
     def __str__(self) -> str:
-        return self.sql
+        return self.sql_query
     
     def __repr__(self) -> str:
-        return f"SQLResult(sql='{self.sql[:50]}...', confidence={self.confidence})"
+        return f"SQLResult(sql='{self.sql[:50]}...', confidence={self.confidence}, valid={self.is_valid})"
 
 
 class SQLGenerator:
@@ -49,13 +66,16 @@ class SQLGenerator:
     for generating SQL queries from natural language.
     """
     
-    def __init__(self, schema_path: Optional[str] = None, config_path: Optional[str] = None):
+    def __init__(self, schema_path: Optional[str] = None, config_path: Optional[str] = None,
+                 enable_validation: bool = True, validation_level: ValidationLevel = ValidationLevel.STANDARD):
         """
         Initialize the SQL Generator.
         
         Args:
             schema_path: Path to the schema JSON file
             config_path: Path to the configuration file
+            enable_validation: Whether to enable SQL validation
+            validation_level: Level of validation strictness
             
         Raises:
             SchemaValidationError: If schema file is invalid or missing
@@ -63,6 +83,10 @@ class SQLGenerator:
         """
         self.logger = logging.getLogger(__name__)
         self.config = get_config()
+        
+        # Validation settings
+        self.enable_validation = enable_validation
+        self.validation_level = validation_level
         
         # Validate and set schema path
         if schema_path is None:
@@ -95,6 +119,17 @@ class SQLGenerator:
             
             # Initialize prompt generator
             self.prompt_generator = SQLPromptGenerator()
+            
+            # Initialize SQL validator
+            if self.enable_validation:
+                schema_info = self.semantic_schema.schema if hasattr(self.semantic_schema, 'schema') else {}
+                self.sql_validator = SQLValidator(
+                    validation_level=self.validation_level,
+                    auto_fix=True,
+                    schema_info=schema_info
+                )
+            else:
+                self.sql_validator = None
             
             self.logger.info("SQL Generator initialized successfully")
             
@@ -152,8 +187,35 @@ class SQLGenerator:
                     "tokens_used": llm_result.get("tokens_used", 0)
                 }
                 
-                # Return the actual SQL query
-                return SQLResult(sql=sql_query, confidence=confidence, metadata=metadata, prompt=llm_result.get("prompt_used", ""))
+                # Validate SQL if validation is enabled
+                validation_result = None
+                if self.sql_validator:
+                    validation_result = self.sql_validator.validate(sql_query)
+                    
+                    # Log validation results
+                    if validation_result.has_errors:
+                        self.logger.warning(f"SQL validation failed: {len(validation_result.get_issues_by_severity(ValidationSeverity.ERROR))} errors")
+                    elif validation_result.has_warnings:
+                        self.logger.info(f"SQL validation warnings: {len(validation_result.get_issues_by_severity(ValidationSeverity.WARNING))} warnings")
+                    else:
+                        self.logger.debug("SQL validation passed")
+                    
+                    # Add validation info to metadata
+                    metadata["validation"] = {
+                        "is_valid": validation_result.is_valid,
+                        "error_count": len(validation_result.get_issues_by_severity(ValidationSeverity.ERROR)),
+                        "warning_count": len(validation_result.get_issues_by_severity(ValidationSeverity.WARNING)),
+                        "auto_corrected": validation_result.corrected_sql is not None
+                    }
+                
+                # Return the actual SQL query with validation
+                return SQLResult(
+                    sql=sql_query, 
+                    confidence=confidence, 
+                    metadata=metadata, 
+                    prompt=llm_result.get("prompt_used", ""),
+                    validation=validation_result
+                )
             else:
                 # LLM failed, return error
                 error_msg = llm_result.get("error", "Unknown LLM error")
