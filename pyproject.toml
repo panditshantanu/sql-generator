@@ -3,16 +3,16 @@ requires = ["setuptools>=61.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "sql-generator"
+name = "mdl-module"
 version = "1.0.0"
-description = "Enterprise-grade SQL generator with semantic search and LLM integration"
+description = "WrenAI-style Model Definition Language (MDL) for semantic search and intelligent table/column selection"
 authors = [
     {name = "Shantanu Pandit", email = "mishantanupandit@gmail.com"}
 ]
 readme = "README.md"
 license = {text = "MIT"}
 requires-python = ">=3.8"
-keywords = ["sql", "ai", "llm", "database", "semantic-search"]
+keywords = ["mdl", "semantic-search", "vector-search", "business-intelligence", "wrenai", "sql"]
 classifiers = [
     "Development Status :: 4 - Beta",
     "Intended Audience :: Developers",

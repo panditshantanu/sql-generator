@@ -1,0 +1,16 @@
+{
+  "version": "1.0",
+  "chroma_db": {
+    "path": "data/vector_store/chroma_db",
+    "collection_name": "mdl_embeddings",
+    "embedding_model": "all-MiniLM-L6-v2"
+  },
+  "mdl": {
+    "default_schema_path": "data/mdl.schema.json",
+    "supported_extensions": [".json", ".mdl"]
+  },
+  "logging": {
+    "level": "DEBUG",
+    "file": "data/mdl_processor.log"
+  }
+}

@@ -1,0 +1,286 @@
+{
+  "project_id": "adventureworks",
+  "schema_version": "1.0",
+  "description": "Curated few-shot SQL examples for teaching LLM how to generate SQL for AdventureWorks database",
+  "sql_pairs": [
+    {
+      "id": "simple_select",
+      "question": "Show all products",
+      "sql": "SELECT ProductID, Name, ProductNumber, ListPrice FROM Production.Product",
+      "reasoning": "Simple SELECT query with specific columns from a single table",
+      "difficulty": "easy",
+      "tables": ["Production.Product"],
+      "concepts": ["SELECT", "FROM"]
+    },
+    {
+      "id": "filter_condition",
+      "question": "Show products with price greater than 100",
+      "sql": "SELECT ProductID, Name, ListPrice FROM Production.Product WHERE ListPrice > 100",
+      "reasoning": "SELECT with WHERE clause for numeric comparison",
+      "difficulty": "easy",
+      "tables": ["Production.Product"],
+      "concepts": ["SELECT", "WHERE", "comparison"]
+    },
+    {
+      "id": "simple_join",
+      "question": "Show products with their subcategory names",
+      "sql": "SELECT p.Name AS ProductName, ps.Name AS SubcategoryName FROM Production.Product p JOIN Production.ProductSubcategory ps ON p.ProductSubcategoryID = ps.ProductSubcategoryID",
+      "reasoning": "INNER JOIN between two related tables with column aliases",
+      "difficulty": "medium",
+      "tables": ["Production.Product", "Production.ProductSubcategory"],
+      "concepts": ["JOIN", "alias", "foreign key"]
+    },
+    {
+      "id": "aggregation_count",
+      "question": "How many products are there in each category?",
+      "sql": "SELECT pc.Name AS CategoryName, COUNT(p.ProductID) AS ProductCount FROM Production.ProductCategory pc JOIN Production.ProductSubcategory ps ON pc.ProductCategoryID = ps.ProductCategoryID JOIN Production.Product p ON ps.ProductSubcategoryID = p.ProductSubcategoryID GROUP BY pc.ProductCategoryID, pc.Name ORDER BY ProductCount DESC",
+      "reasoning": "Multi-table JOIN with COUNT aggregation and GROUP BY, ordered by count",
+      "difficulty": "medium",
+      "tables": ["Production.ProductCategory", "Production.ProductSubcategory", "Production.Product"],
+      "concepts": ["JOIN", "COUNT", "GROUP BY", "ORDER BY"]
+    },
+    {
+      "id": "aggregation_sum",
+      "question": "What is the total sales amount by customer?",
+      "sql": "SELECT c.CustomerID, p.FirstName + ' ' + p.LastName AS CustomerName, SUM(soh.TotalDue) AS TotalSales FROM Sales.Customer c JOIN Person.Person p ON c.PersonID = p.BusinessEntityID JOIN Sales.SalesOrderHeader soh ON c.CustomerID = soh.CustomerID GROUP BY c.CustomerID, p.FirstName, p.LastName ORDER BY TotalSales DESC",
+      "reasoning": "Multi-table JOIN with SUM aggregation, string concatenation, and GROUP BY multiple columns",
+      "difficulty": "medium",
+      "tables": ["Sales.Customer", "Person.Person", "Sales.SalesOrderHeader"],
+      "concepts": ["JOIN", "SUM", "GROUP BY", "string concatenation", "ORDER BY"]
+    },
+    {
+      "id": "date_filter",
+      "question": "Show orders placed in 2014",
+      "sql": "SELECT SalesOrderID, OrderDate, CustomerID, TotalDue FROM Sales.SalesOrderHeader WHERE YEAR(OrderDate) = 2014",
+      "reasoning": "Date filtering using YEAR function",
+      "difficulty": "medium",
+      "tables": ["Sales.SalesOrderHeader"],
+      "concepts": ["WHERE", "YEAR function", "date filtering"]
+    },
+    {
+      "id": "subquery",
+      "question": "Show products that have never been ordered",
+      "sql": "SELECT ProductID, Name FROM Production.Product WHERE ProductID NOT IN (SELECT DISTINCT ProductID FROM Sales.SalesOrderDetail)",
+      "reasoning": "NOT IN subquery to find records not in another table",
+      "difficulty": "hard",
+      "tables": ["Production.Product", "Sales.SalesOrderDetail"],
+      "concepts": ["subquery", "NOT IN", "DISTINCT"]
+    },
+    {
+      "id": "having_clause",
+      "question": "Show customers who have placed more than 5 orders",
+      "sql": "SELECT c.CustomerID, COUNT(soh.SalesOrderID) AS OrderCount FROM Sales.Customer c JOIN Sales.SalesOrderHeader soh ON c.CustomerID = soh.CustomerID GROUP BY c.CustomerID HAVING COUNT(soh.SalesOrderID) > 5 ORDER BY OrderCount DESC",
+      "reasoning": "GROUP BY with HAVING clause to filter aggregated results",
+      "difficulty": "hard",
+      "tables": ["Sales.Customer", "Sales.SalesOrderHeader"],
+      "concepts": ["JOIN", "COUNT", "GROUP BY", "HAVING", "ORDER BY"]
+    },
+    {
+      "id": "top_n",
+      "question": "Show the top 10 best-selling products by quantity",
+      "sql": "SELECT TOP 10 p.ProductID, p.Name, SUM(sod.OrderQty) AS TotalQuantitySold FROM Production.Product p JOIN Sales.SalesOrderDetail sod ON p.ProductID = sod.ProductID GROUP BY p.ProductID, p.Name ORDER BY TotalQuantitySold DESC",
+      "reasoning": "TOP clause with aggregation and ordering to find top N results",
+      "difficulty": "medium",
+      "tables": ["Production.Product", "Sales.SalesOrderDetail"],
+      "concepts": ["TOP", "JOIN", "SUM", "GROUP BY", "ORDER BY"]
+    },
+    {
+      "id": "left_join",
+      "question": "Show all employees and their manager names, including employees without managers",
+      "sql": "SELECT e.BusinessEntityID, e.JobTitle, p1.FirstName + ' ' + p1.LastName AS EmployeeName, p2.FirstName + ' ' + p2.LastName AS ManagerName FROM HumanResources.Employee e JOIN Person.Person p1 ON e.BusinessEntityID = p1.BusinessEntityID LEFT JOIN HumanResources.Employee m ON e.OrganizationNode.GetAncestor(1) = m.OrganizationNode LEFT JOIN Person.Person p2 ON m.BusinessEntityID = p2.BusinessEntityID",
+      "reasoning": "Self-join with LEFT JOIN to include records without matches, using hierarchical data",
+      "difficulty": "hard",
+      "tables": ["HumanResources.Employee", "Person.Person"],
+      "concepts": ["LEFT JOIN", "self-join", "string concatenation", "hierarchical data"]
+    },
+    {
+      "id": "case_statement",
+      "question": "Categorize products by price range",
+      "sql": "SELECT ProductID, Name, ListPrice, CASE WHEN ListPrice < 100 THEN 'Budget' WHEN ListPrice BETWEEN 100 AND 500 THEN 'Mid-Range' WHEN ListPrice > 500 THEN 'Premium' ELSE 'Unknown' END AS PriceCategory FROM Production.Product WHERE ListPrice > 0",
+      "reasoning": "CASE statement for conditional categorization",
+      "difficulty": "medium",
+      "tables": ["Production.Product"],
+      "concepts": ["CASE", "WHEN", "BETWEEN", "WHERE"]
+    },
+    {
+      "id": "multiple_aggregations",
+      "question": "Show sales summary by year including total orders, revenue, and average order value",
+      "sql": "SELECT YEAR(OrderDate) AS SalesYear, COUNT(SalesOrderID) AS TotalOrders, SUM(TotalDue) AS TotalRevenue, AVG(TotalDue) AS AvgOrderValue FROM Sales.SalesOrderHeader GROUP BY YEAR(OrderDate) ORDER BY SalesYear",
+      "reasoning": "Multiple aggregation functions (COUNT, SUM, AVG) with date function and GROUP BY",
+      "difficulty": "medium",
+      "tables": ["Sales.SalesOrderHeader"],
+      "concepts": ["COUNT", "SUM", "AVG", "GROUP BY", "YEAR function", "ORDER BY"]
+    },
+    {
+      "id": "window_function_rank",
+      "question": "Rank products by sales within each category",
+      "sql": "SELECT p.Name AS ProductName, pc.Name AS CategoryName, SUM(sod.LineTotal) AS TotalSales, RANK() OVER (PARTITION BY pc.ProductCategoryID ORDER BY SUM(sod.LineTotal) DESC) AS SalesRank FROM Production.Product p JOIN Production.ProductSubcategory ps ON p.ProductSubcategoryID = ps.ProductSubcategoryID JOIN Production.ProductCategory pc ON ps.ProductCategoryID = pc.ProductCategoryID JOIN Sales.SalesOrderDetail sod ON p.ProductID = sod.ProductID GROUP BY p.ProductID, p.Name, pc.ProductCategoryID, pc.Name",
+      "reasoning": "Window function RANK() with PARTITION BY for category-wise ranking",
+      "difficulty": "hard",
+      "tables": ["Production.Product", "Production.ProductSubcategory", "Production.ProductCategory", "Sales.SalesOrderDetail"],
+      "concepts": ["RANK", "WINDOW FUNCTION", "PARTITION BY", "JOIN", "GROUP BY"]
+    },
+    {
+      "id": "date_range",
+      "question": "Show orders from the last 30 days",
+      "sql": "SELECT SalesOrderID, OrderDate, CustomerID, TotalDue FROM Sales.SalesOrderHeader WHERE OrderDate >= DATEADD(DAY, -30, GETDATE())",
+      "reasoning": "Date range filtering using DATEADD and GETDATE functions",
+      "difficulty": "medium",
+      "tables": ["Sales.SalesOrderHeader"],
+      "concepts": ["WHERE", "DATEADD", "GETDATE", "date range"]
+    },
+    {
+      "id": "in_clause",
+      "question": "Show products in specific categories",
+      "sql": "SELECT p.ProductID, p.Name, pc.Name AS CategoryName FROM Production.Product p JOIN Production.ProductSubcategory ps ON p.ProductSubcategoryID = ps.ProductSubcategoryID JOIN Production.ProductCategory pc ON ps.ProductCategoryID = pc.ProductCategoryID WHERE pc.Name IN ('Bikes', 'Clothing', 'Accessories')",
+      "reasoning": "IN clause for filtering against multiple values",
+      "difficulty": "easy",
+      "tables": ["Production.Product", "Production.ProductSubcategory", "Production.ProductCategory"],
+      "concepts": ["IN", "WHERE", "JOIN"]
+    },
+    {
+      "id": "like_pattern",
+      "question": "Find products with 'Mountain' in the name",
+      "sql": "SELECT ProductID, Name, ProductNumber FROM Production.Product WHERE Name LIKE '%Mountain%'",
+      "reasoning": "LIKE operator for pattern matching in text fields",
+      "difficulty": "easy",
+      "tables": ["Production.Product"],
+      "concepts": ["LIKE", "WHERE", "pattern matching"]
+    },
+    {
+      "id": "correlated_subquery",
+      "question": "Show products with above-average prices in their category",
+      "sql": "SELECT p.ProductID, p.Name, p.ListPrice, ps.Name AS SubcategoryName FROM Production.Product p JOIN Production.ProductSubcategory ps ON p.ProductSubcategoryID = ps.ProductSubcategoryID WHERE p.ListPrice > (SELECT AVG(p2.ListPrice) FROM Production.Product p2 WHERE p2.ProductSubcategoryID = p.ProductSubcategoryID)",
+      "reasoning": "Correlated subquery comparing each product to its category average",
+      "difficulty": "hard",
+      "tables": ["Production.Product", "Production.ProductSubcategory"],
+      "concepts": ["correlated subquery", "AVG", "WHERE", "JOIN"]
+    },
+    {
+      "id": "union",
+      "question": "Get a combined list of all business entities from customers and employees",
+      "sql": "SELECT BusinessEntityID, 'Customer' AS EntityType FROM Sales.Customer UNION SELECT BusinessEntityID, 'Employee' AS EntityType FROM HumanResources.Employee",
+      "reasoning": "UNION to combine results from multiple tables into a single result set",
+      "difficulty": "medium",
+      "tables": ["Sales.Customer", "HumanResources.Employee"],
+      "concepts": ["UNION", "SELECT"]
+    },
+    {
+      "id": "exists_clause",
+      "question": "Show products that have been ordered at least once",
+      "sql": "SELECT p.ProductID, p.Name FROM Production.Product p WHERE EXISTS (SELECT 1 FROM Sales.SalesOrderDetail sod WHERE sod.ProductID = p.ProductID)",
+      "reasoning": "EXISTS clause to check for related records in another table",
+      "difficulty": "medium",
+      "tables": ["Production.Product", "Sales.SalesOrderDetail"],
+      "concepts": ["EXISTS", "subquery", "WHERE"]
+    },
+    {
+      "id": "cte_common_table_expression",
+      "question": "Show monthly sales totals with year-to-date running total",
+      "sql": "WITH MonthlySales AS (SELECT YEAR(OrderDate) AS SalesYear, MONTH(OrderDate) AS SalesMonth, SUM(TotalDue) AS MonthlyTotal FROM Sales.SalesOrderHeader GROUP BY YEAR(OrderDate), MONTH(OrderDate)) SELECT SalesYear, SalesMonth, MonthlyTotal, SUM(MonthlyTotal) OVER (PARTITION BY SalesYear ORDER BY SalesMonth) AS YTDTotal FROM MonthlySales ORDER BY SalesYear, SalesMonth",
+      "reasoning": "Common Table Expression (CTE) with window function for running total",
+      "difficulty": "hard",
+      "tables": ["Sales.SalesOrderHeader"],
+      "concepts": ["CTE", "WITH", "WINDOW FUNCTION", "SUM", "GROUP BY", "ORDER BY"]
+    },
+    {
+      "id": "null_handling",
+      "question": "Show all products including those without a weight value",
+      "sql": "SELECT ProductID, Name, ISNULL(Weight, 0) AS Weight, CASE WHEN Weight IS NULL THEN 'No Weight' ELSE 'Has Weight' END AS WeightStatus FROM Production.Product",
+      "reasoning": "NULL handling using ISNULL function and IS NULL comparison",
+      "difficulty": "easy",
+      "tables": ["Production.Product"],
+      "concepts": ["ISNULL", "IS NULL", "CASE", "NULL handling"]
+    },
+    {
+      "id": "cross_apply",
+      "question": "Show each customer with their most recent order details",
+      "sql": "SELECT c.CustomerID, p.FirstName + ' ' + p.LastName AS CustomerName, LatestOrder.OrderDate, LatestOrder.TotalDue FROM Sales.Customer c JOIN Person.Person p ON c.PersonID = p.BusinessEntityID CROSS APPLY (SELECT TOP 1 OrderDate, TotalDue FROM Sales.SalesOrderHeader WHERE CustomerID = c.CustomerID ORDER BY OrderDate DESC) AS LatestOrder",
+      "reasoning": "CROSS APPLY to get correlated top N records per group",
+      "difficulty": "hard",
+      "tables": ["Sales.Customer", "Person.Person", "Sales.SalesOrderHeader"],
+      "concepts": ["CROSS APPLY", "TOP", "correlated query", "ORDER BY"]
+    },
+    {
+      "id": "multiple_conditions",
+      "question": "Show products that are either expensive or discontinued",
+      "sql": "SELECT ProductID, Name, ListPrice, DiscontinuedDate FROM Production.Product WHERE ListPrice > 1000 OR DiscontinuedDate IS NOT NULL",
+      "reasoning": "Multiple conditions using OR operator with NULL comparison",
+      "difficulty": "easy",
+      "tables": ["Production.Product"],
+      "concepts": ["OR", "WHERE", "IS NOT NULL", "multiple conditions"]
+    },
+    {
+      "id": "date_between",
+      "question": "Show orders placed between January and March 2014",
+      "sql": "SELECT SalesOrderID, OrderDate, CustomerID, TotalDue FROM Sales.SalesOrderHeader WHERE OrderDate BETWEEN '2014-01-01' AND '2014-03-31'",
+      "reasoning": "BETWEEN operator for date range filtering",
+      "difficulty": "easy",
+      "tables": ["Sales.SalesOrderHeader"],
+      "concepts": ["BETWEEN", "WHERE", "date range"]
+    },
+    {
+      "id": "string_functions",
+      "question": "Format customer names as 'Last, First' in uppercase",
+      "sql": "SELECT CustomerID, UPPER(p.LastName + ', ' + p.FirstName) AS FormattedName FROM Sales.Customer c JOIN Person.Person p ON c.PersonID = p.BusinessEntityID",
+      "reasoning": "String manipulation using UPPER and concatenation",
+      "difficulty": "easy",
+      "tables": ["Sales.Customer", "Person.Person"],
+      "concepts": ["UPPER", "string concatenation", "string functions"]
+    },
+    {
+      "id": "group_by_multiple_aggregates",
+      "question": "Show product statistics by category including count, avg price, min and max",
+      "sql": "SELECT pc.Name AS CategoryName, COUNT(p.ProductID) AS ProductCount, AVG(p.ListPrice) AS AvgPrice, MIN(p.ListPrice) AS MinPrice, MAX(p.ListPrice) AS MaxPrice FROM Production.ProductCategory pc JOIN Production.ProductSubcategory ps ON pc.ProductCategoryID = ps.ProductCategoryID JOIN Production.Product p ON ps.ProductSubcategoryID = p.ProductSubcategoryID WHERE p.ListPrice > 0 GROUP BY pc.ProductCategoryID, pc.Name ORDER BY CategoryName",
+      "reasoning": "Multiple aggregate functions in one query with filtering and grouping",
+      "difficulty": "medium",
+      "tables": ["Production.ProductCategory", "Production.ProductSubcategory", "Production.Product"],
+      "concepts": ["COUNT", "AVG", "MIN", "MAX", "GROUP BY", "WHERE", "ORDER BY"]
+    },
+    {
+      "id": "nested_subquery",
+      "question": "Show customers who spent more than the average customer",
+      "sql": "SELECT c.CustomerID, p.FirstName + ' ' + p.LastName AS CustomerName, CustomerSpending.TotalSpent FROM Sales.Customer c JOIN Person.Person p ON c.PersonID = p.BusinessEntityID JOIN (SELECT CustomerID, SUM(TotalDue) AS TotalSpent FROM Sales.SalesOrderHeader GROUP BY CustomerID) AS CustomerSpending ON c.CustomerID = CustomerSpending.CustomerID WHERE CustomerSpending.TotalSpent > (SELECT AVG(TotalSpent) FROM (SELECT CustomerID, SUM(TotalDue) AS TotalSpent FROM Sales.SalesOrderHeader GROUP BY CustomerID) AS AvgCalc)",
+      "reasoning": "Nested subqueries with derived tables for complex filtering",
+      "difficulty": "hard",
+      "tables": ["Sales.Customer", "Person.Person", "Sales.SalesOrderHeader"],
+      "concepts": ["nested subquery", "derived table", "AVG", "SUM", "GROUP BY", "JOIN"]
+    },
+    {
+      "id": "distinct_values",
+      "question": "Show unique cities where customers are located",
+      "sql": "SELECT DISTINCT a.City FROM Person.Address a JOIN Person.BusinessEntityAddress bea ON a.AddressID = bea.AddressID JOIN Sales.Customer c ON bea.BusinessEntityID = c.PersonID ORDER BY a.City",
+      "reasoning": "DISTINCT to get unique values from result set",
+      "difficulty": "easy",
+      "tables": ["Person.Address", "Person.BusinessEntityAddress", "Sales.Customer"],
+      "concepts": ["DISTINCT", "JOIN", "ORDER BY"]
+    },
+    {
+      "id": "offset_pagination",
+      "question": "Show products with pagination - page 2, 10 items per page",
+      "sql": "SELECT ProductID, Name, ListPrice FROM Production.Product ORDER BY ProductID OFFSET 10 ROWS FETCH NEXT 10 ROWS ONLY",
+      "reasoning": "OFFSET and FETCH for pagination in result sets",
+      "difficulty": "medium",
+      "tables": ["Production.Product"],
+      "concepts": ["OFFSET", "FETCH", "ORDER BY", "pagination"]
+    },
+    {
+      "id": "self_referencing_join",
+      "question": "Show products and their related products from the same subcategory",
+      "sql": "SELECT p1.ProductID, p1.Name AS ProductName, p2.ProductID AS RelatedProductID, p2.Name AS RelatedProductName FROM Production.Product p1 JOIN Production.Product p2 ON p1.ProductSubcategoryID = p2.ProductSubcategoryID AND p1.ProductID <> p2.ProductID WHERE p1.ProductSubcategoryID IS NOT NULL ORDER BY p1.Name, p2.Name",
+      "reasoning": "Self-join to find related records within the same table",
+      "difficulty": "medium",
+      "tables": ["Production.Product"],
+      "concepts": ["self-join", "JOIN", "WHERE", "ORDER BY"]
+    },
+    {
+      "id": "row_number",
+      "question": "Assign sequential numbers to customers ordered by total spending",
+      "sql": "SELECT ROW_NUMBER() OVER (ORDER BY TotalSpent DESC) AS Rank, CustomerID, TotalSpent FROM (SELECT c.CustomerID, SUM(soh.TotalDue) AS TotalSpent FROM Sales.Customer c JOIN Sales.SalesOrderHeader soh ON c.CustomerID = soh.CustomerID GROUP BY c.CustomerID) AS CustomerTotals",
+      "reasoning": "ROW_NUMBER window function for sequential numbering",
+      "difficulty": "medium",
+      "tables": ["Sales.Customer", "Sales.SalesOrderHeader"],
+      "concepts": ["ROW_NUMBER", "WINDOW FUNCTION", "ORDER BY", "derived table", "SUM"]
+    }
+  ]
+}

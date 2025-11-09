@@ -1,0 +1,557 @@
+{
+  "name": "AdventureWorks",
+  "description": "Microsoft AdventureWorks sample database - comprehensive business database with sales, purchasing, and HR data",
+  "version": "1.0",
+  "models": [
+    {
+      "name": "Customer",
+      "description": "Customer information and demographics",
+      "refSql": "SELECT * FROM Sales.Customer",
+      "columns": [
+        {
+          "name": "CustomerID",
+          "type": "integer",
+          "description": "CustomerID field from Customer table"
+        },
+        {
+          "name": "PersonID",
+          "type": "integer",
+          "description": "PersonID field from Customer table"
+        },
+        {
+          "name": "StoreID",
+          "type": "integer",
+          "description": "StoreID field from Customer table"
+        },
+        {
+          "name": "TerritoryID",
+          "type": "integer",
+          "description": "TerritoryID field from Customer table"
+        }
+      ],
+      "metrics": [],
+      "relationships": [],
+      "dimensions": []
+    },
+    {
+      "name": "Employee",
+      "description": "Employee information including job titles and departments",
+      "refSql": "SELECT * FROM HumanResources.Employee",
+      "columns": [
+        {
+          "name": "BusinessEntityID",
+          "type": "integer",
+          "description": "BusinessEntityID field from Employee table"
+        },
+        {
+          "name": "NationalIDNumber",
+          "type": "string",
+          "description": "NationalIDNumber field from Employee table"
+        },
+        {
+          "name": "LoginID",
+          "type": "string",
+          "description": "LoginID field from Employee table"
+        },
+        {
+          "name": "OrganizationNode",
+          "type": "string",
+          "description": "OrganizationNode field from Employee table"
+        },
+        {
+          "name": "JobTitle",
+          "type": "string",
+          "description": "JobTitle field from Employee table"
+        },
+        {
+          "name": "BirthDate",
+          "type": "date",
+          "description": "BirthDate field from Employee table"
+        },
+        {
+          "name": "MaritalStatus",
+          "type": "string",
+          "description": "MaritalStatus field from Employee table"
+        },
+        {
+          "name": "Gender",
+          "type": "string",
+          "description": "Gender field from Employee table"
+        },
+        {
+          "name": "HireDate",
+          "type": "date",
+          "description": "HireDate field from Employee table"
+        }
+      ],
+      "metrics": [],
+      "relationships": [],
+      "dimensions": []
+    },
+    {
+      "name": "Product",
+      "description": "Product catalog with pricing and inventory information",
+      "refSql": "SELECT * FROM Production.Product",
+      "columns": [
+        {
+          "name": "ProductID",
+          "type": "integer",
+          "description": "ProductID field from Product table"
+        },
+        {
+          "name": "Name",
+          "type": "string",
+          "description": "Name field from Product table"
+        },
+        {
+          "name": "ProductNumber",
+          "type": "string",
+          "description": "ProductNumber field from Product table"
+        },
+        {
+          "name": "Color",
+          "type": "string",
+          "description": "Color field from Product table"
+        },
+        {
+          "name": "SafetyStockLevel",
+          "type": "integer",
+          "description": "SafetyStockLevel field from Product table"
+        },
+        {
+          "name": "ReorderPoint",
+          "type": "integer",
+          "description": "ReorderPoint field from Product table"
+        },
+        {
+          "name": "StandardCost",
+          "type": "decimal",
+          "description": "StandardCost field from Product table"
+        },
+        {
+          "name": "ListPrice",
+          "type": "decimal",
+          "description": "ListPrice field from Product table"
+        },
+        {
+          "name": "Size",
+          "type": "string",
+          "description": "Size field from Product table"
+        },
+        {
+          "name": "SizeUnitMeasureCode",
+          "type": "string",
+          "description": "SizeUnitMeasureCode field from Product table"
+        },
+        {
+          "name": "WeightUnitMeasureCode",
+          "type": "string",
+          "description": "WeightUnitMeasureCode field from Product table"
+        },
+        {
+          "name": "Weight",
+          "type": "decimal",
+          "description": "Weight field from Product table"
+        },
+        {
+          "name": "DaysToManufacture",
+          "type": "integer",
+          "description": "DaysToManufacture field from Product table"
+        },
+        {
+          "name": "ProductLine",
+          "type": "string",
+          "description": "ProductLine field from Product table"
+        },
+        {
+          "name": "Class",
+          "type": "string",
+          "description": "Class field from Product table"
+        },
+        {
+          "name": "Style",
+          "type": "string",
+          "description": "Style field from Product table"
+        },
+        {
+          "name": "ProductSubcategoryID",
+          "type": "integer",
+          "description": "ProductSubcategoryID field from Product table"
+        },
+        {
+          "name": "ProductModelID",
+          "type": "integer",
+          "description": "ProductModelID field from Product table"
+        },
+        {
+          "name": "SellStartDate",
+          "type": "date",
+          "description": "SellStartDate field from Product table"
+        },
+        {
+          "name": "SellEndDate",
+          "type": "date",
+          "description": "SellEndDate field from Product table"
+        },
+        {
+          "name": "DiscontinuedDate",
+          "type": "date",
+          "description": "DiscontinuedDate field from Product table"
+        }
+      ],
+      "metrics": [],
+      "relationships": [],
+      "dimensions": []
+    },
+    {
+      "name": "PurchaseOrderHeader",
+      "description": "Purchase order headers for vendor orders",
+      "refSql": "SELECT * FROM Purchasing.PurchaseOrderHeader",
+      "columns": [
+        {
+          "name": "PurchaseOrderID",
+          "type": "integer",
+          "description": "PurchaseOrderID field from PurchaseOrderHeader table"
+        },
+        {
+          "name": "EmployeeID",
+          "type": "integer",
+          "description": "EmployeeID field from PurchaseOrderHeader table"
+        },
+        {
+          "name": "VendorID",
+          "type": "integer",
+          "description": "VendorID field from PurchaseOrderHeader table"
+        },
+        {
+          "name": "ShipMethodID",
+          "type": "integer",
+          "description": "ShipMethodID field from PurchaseOrderHeader table"
+        },
+        {
+          "name": "ShipDate",
+          "type": "date",
+          "description": "ShipDate field from PurchaseOrderHeader table"
+        }
+      ],
+      "metrics": [],
+      "relationships": [],
+      "dimensions": []
+    },
+    {
+      "name": "SalesOrderDetail",
+      "description": "Sales order line items with product, quantity, and pricing details",
+      "refSql": "SELECT * FROM Sales.SalesOrderDetail",
+      "columns": [
+        {
+          "name": "SalesOrderID",
+          "type": "integer",
+          "description": "SalesOrderID field from SalesOrderDetail table"
+        },
+        {
+          "name": "SalesOrderDetailID",
+          "type": "integer",
+          "description": "SalesOrderDetailID field from SalesOrderDetail table"
+        },
+        {
+          "name": "CarrierTrackingNumber",
+          "type": "string",
+          "description": "CarrierTrackingNumber field from SalesOrderDetail table"
+        },
+        {
+          "name": "OrderQty",
+          "type": "integer",
+          "description": "OrderQty field from SalesOrderDetail table"
+        },
+        {
+          "name": "ProductID",
+          "type": "integer",
+          "description": "ProductID field from SalesOrderDetail table"
+        },
+        {
+          "name": "SpecialOfferID",
+          "type": "integer",
+          "description": "SpecialOfferID field from SalesOrderDetail table"
+        },
+        {
+          "name": "UnitPrice",
+          "type": "decimal",
+          "description": "UnitPrice field from SalesOrderDetail table"
+        }
+      ],
+      "metrics": [],
+      "relationships": [],
+      "dimensions": []
+    },
+    {
+      "name": "SalesOrderHeader",
+      "description": "Sales order header information including customer, dates, and totals",
+      "refSql": "SELECT * FROM Sales.SalesOrderHeader",
+      "columns": [
+        {
+          "name": "SalesOrderID",
+          "type": "integer",
+          "description": "SalesOrderID field from SalesOrderHeader table"
+        },
+        {
+          "name": "DueDate",
+          "type": "date",
+          "description": "DueDate field from SalesOrderHeader table"
+        },
+        {
+          "name": "ShipDate",
+          "type": "date",
+          "description": "ShipDate field from SalesOrderHeader table"
+        },
+        {
+          "name": "PurchaseOrderNumber",
+          "type": "string",
+          "description": "PurchaseOrderNumber field from SalesOrderHeader table"
+        },
+        {
+          "name": "AccountNumber",
+          "type": "string",
+          "description": "AccountNumber field from SalesOrderHeader table"
+        },
+        {
+          "name": "CustomerID",
+          "type": "integer",
+          "description": "CustomerID field from SalesOrderHeader table"
+        },
+        {
+          "name": "SalesPersonID",
+          "type": "integer",
+          "description": "SalesPersonID field from SalesOrderHeader table"
+        },
+        {
+          "name": "TerritoryID",
+          "type": "integer",
+          "description": "TerritoryID field from SalesOrderHeader table"
+        },
+        {
+          "name": "BillToAddressID",
+          "type": "integer",
+          "description": "BillToAddressID field from SalesOrderHeader table"
+        },
+        {
+          "name": "ShipToAddressID",
+          "type": "integer",
+          "description": "ShipToAddressID field from SalesOrderHeader table"
+        },
+        {
+          "name": "ShipMethodID",
+          "type": "integer",
+          "description": "ShipMethodID field from SalesOrderHeader table"
+        },
+        {
+          "name": "CreditCardID",
+          "type": "integer",
+          "description": "CreditCardID field from SalesOrderHeader table"
+        },
+        {
+          "name": "CreditCardApprovalCode",
+          "type": "string",
+          "description": "CreditCardApprovalCode field from SalesOrderHeader table"
+        },
+        {
+          "name": "CurrencyRateID",
+          "type": "integer",
+          "description": "CurrencyRateID field from SalesOrderHeader table"
+        },
+        {
+          "name": "Comment",
+          "type": "string",
+          "description": "Comment field from SalesOrderHeader table"
+        }
+      ],
+      "metrics": [],
+      "relationships": [],
+      "dimensions": []
+    },
+    {
+      "name": "TransactionHistory",
+      "description": "Product transaction history",
+      "refSql": "SELECT * FROM Production.TransactionHistory",
+      "columns": [
+        {
+          "name": "TransactionID",
+          "type": "integer",
+          "description": "TransactionID field from TransactionHistory table"
+        },
+        {
+          "name": "ProductID",
+          "type": "integer",
+          "description": "ProductID field from TransactionHistory table"
+        },
+        {
+          "name": "ReferenceOrderID",
+          "type": "integer",
+          "description": "ReferenceOrderID field from TransactionHistory table"
+        },
+        {
+          "name": "TransactionType",
+          "type": "string",
+          "description": "TransactionType field from TransactionHistory table"
+        },
+        {
+          "name": "Quantity",
+          "type": "integer",
+          "description": "Quantity field from TransactionHistory table"
+        },
+        {
+          "name": "ActualCost",
+          "type": "decimal",
+          "description": "ActualCost field from TransactionHistory table"
+        }
+      ],
+      "metrics": [],
+      "relationships": [],
+      "dimensions": []
+    },
+    {
+      "name": "Vendor",
+      "description": "Vendor/supplier information",
+      "refSql": "SELECT * FROM Purchasing.Vendor",
+      "columns": [
+        {
+          "name": "BusinessEntityID",
+          "type": "integer",
+          "description": "BusinessEntityID field from Vendor table"
+        },
+        {
+          "name": "AccountNumber",
+          "type": "string",
+          "description": "AccountNumber field from Vendor table"
+        },
+        {
+          "name": "Name",
+          "type": "string",
+          "description": "Name field from Vendor table"
+        },
+        {
+          "name": "CreditRating",
+          "type": "integer",
+          "description": "CreditRating field from Vendor table"
+        },
+        {
+          "name": "PurchasingWebServiceURL",
+          "type": "string",
+          "description": "PurchasingWebServiceURL field from Vendor table"
+        }
+      ],
+      "metrics": [],
+      "relationships": [],
+      "dimensions": []
+    }
+  ],
+  "metrics": [
+    {
+      "name": "total_sales",
+      "description": "Total sales amount across all orders",
+      "modelName": "SalesOrderHeader",
+      "expression": "SUM(TotalDue)",
+      "type": "sum",
+      "unit": "currency"
+    },
+    {
+      "name": "active_customers",
+      "description": "Count of customers with orders",
+      "modelName": "Customer",
+      "expression": "COUNT(DISTINCT CustomerID)",
+      "type": "countDistinct",
+      "filters": [
+        "SalesOrderHeader.CustomerID IS NOT NULL"
+      ]
+    },
+    {
+      "name": "average_order_value",
+      "description": "Average value of sales orders",
+      "modelName": "SalesOrderHeader",
+      "expression": "AVG(TotalDue)",
+      "type": "avg",
+      "unit": "currency"
+    },
+    {
+      "name": "total_products",
+      "description": "Total number of products in catalog",
+      "modelName": "Product",
+      "expression": "COUNT(*)",
+      "type": "count",
+      "filters": [
+        "DiscontinuedDate IS NULL"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "name": "customer_orders",
+      "description": "Relationship between customers and their orders",
+      "fromModel": "Customer",
+      "toModel": "SalesOrderHeader",
+      "type": "oneToMany",
+      "condition": "Customer.CustomerID = SalesOrderHeader.CustomerID"
+    },
+    {
+      "name": "order_details",
+      "description": "Relationship between order headers and line items",
+      "fromModel": "SalesOrderHeader",
+      "toModel": "SalesOrderDetail",
+      "type": "oneToMany",
+      "condition": "SalesOrderHeader.SalesOrderID = SalesOrderDetail.SalesOrderID"
+    },
+    {
+      "name": "product_sales",
+      "description": "Relationship between products and sales order details",
+      "fromModel": "Product",
+      "toModel": "SalesOrderDetail",
+      "type": "oneToMany",
+      "condition": "Product.ProductID = SalesOrderDetail.ProductID"
+    }
+  ],
+  "dimensions": [],
+  "business_terms": [
+    {
+      "term": "revenue",
+      "synonyms": [
+        "sales",
+        "income",
+        "turnover"
+      ],
+      "description": "Total revenue from sales transactions"
+    },
+    {
+      "term": "customer",
+      "synonyms": [
+        "client",
+        "buyer",
+        "purchaser"
+      ],
+      "description": "Individual or organization that purchases products"
+    },
+    {
+      "term": "inventory",
+      "synonyms": [
+        "stock",
+        "product_inventory"
+      ],
+      "description": "Products available for sale"
+    },
+    {
+      "term": "employee",
+      "synonyms": [
+        "staff",
+        "worker",
+        "personnel"
+      ],
+      "description": "Company employees and their information"
+    },
+    {
+      "term": "vendor",
+      "synonyms": [
+        "supplier",
+        "provider"
+      ],
+      "description": "External suppliers and vendors"
+    }
+  ]
+}

@@ -15,6 +15,7 @@ sqlparse>=0.4.3      # SQL validation and parsing
 
 ## Optional Dependencies
 langchain>=0.1.0  # For advanced prompt templating
+langgraph>=0.0.20  # For pipeline orchestration
 tiktoken>=0.5.0   # For token counting
 
 ## Development Dependencies

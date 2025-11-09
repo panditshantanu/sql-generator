@@ -1,0 +1,197 @@
+{
+  "models": [
+    {
+      "name": "Customer",
+      "refSql": "SELECT * FROM customer",
+      "description": "Customer information and demographics",
+      "columns": [
+        {
+          "name": "customer_id",
+          "type": "integer",
+          "isCalculated": false
+        },
+        {
+          "name": "first_name",
+          "type": "varchar",
+          "isCalculated": false
+        },
+        {
+          "name": "last_name",
+          "type": "varchar",
+          "isCalculated": false
+        },
+        {
+          "name": "email",
+          "type": "varchar",
+          "isCalculated": false
+        },
+        {
+          "name": "active",
+          "type": "boolean",
+          "isCalculated": false
+        }
+      ],
+      "relationships": [
+        {
+          "name": "customer_to_rental",
+          "type": "oneToMany",
+          "fromModel": "Customer",
+          "toModel": "Rental",
+          "condition": "customer.customer_id = rental.customer_id",
+          "description": "One customer can have multiple rentals"
+        }
+      ],
+      "metrics": [
+        "total_rentals",
+        "total_spent"
+      ],
+      "dimensions": [
+        "registration_date",
+        "active_status"
+      ],
+      "properties": {
+        "business_owner": "Customer Success Team",
+        "data_quality": "high"
+      }
+    },
+    {
+      "name": "Film",
+      "refSql": "SELECT * FROM film",
+      "description": "Movie catalog with details",
+      "columns": [
+        {
+          "name": "film_id",
+          "type": "integer",
+          "isCalculated": false
+        },
+        {
+          "name": "title",
+          "type": "varchar",
+          "isCalculated": false
+        },
+        {
+          "name": "description",
+          "type": "text",
+          "isCalculated": false
+        },
+        {
+          "name": "release_year",
+          "type": "integer",
+          "isCalculated": false
+        },
+        {
+          "name": "rental_rate",
+          "type": "decimal",
+          "isCalculated": false
+        }
+      ],
+      "relationships": [
+        {
+          "name": "film_to_actor",
+          "type": "manyToMany",
+          "fromModel": "Film",
+          "toModel": "Actor",
+          "condition": "film.film_id = film_actor.film_id AND actor.actor_id = film_actor.actor_id",
+          "description": "Films have multiple actors, actors appear in multiple films"
+        }
+      ],
+      "metrics": [
+        "total_rentals",
+        "average_rating",
+        "revenue"
+      ],
+      "dimensions": [
+        "genre",
+        "release_year",
+        "rating"
+      ],
+      "properties": {
+        "business_owner": "Content Team",
+        "update_frequency": "daily"
+      }
+    }
+  ],
+  "relationships": [
+    {
+      "name": "customer_rental_film",
+      "type": "manyToMany",
+      "fromModel": "Customer",
+      "toModel": "Film",
+      "condition": "customer.customer_id = rental.customer_id AND rental.inventory_id = inventory.inventory_id AND inventory.film_id = film.film_id",
+      "description": "Customers rent films through rental transactions"
+    }
+  ],
+  "metrics": [
+    {
+      "name": "total_revenue",
+      "baseObject": "payment",
+      "expression": "SUM(amount)",
+      "description": "Total revenue from all payments",
+      "type": "sum",
+      "properties": {
+        "unit": "currency",
+        "aggregation": "sum"
+      }
+    },
+    {
+      "name": "active_customers",
+      "baseObject": "customer",
+      "expression": "COUNT(DISTINCT customer_id)",
+      "description": "Number of active customers",
+      "type": "countDistinct",
+      "properties": {
+        "unit": "count",
+        "aggregation": "count"
+      }
+    },
+    {
+      "name": "average_rental_duration",
+      "baseObject": "rental",
+      "expression": "AVG(DATEDIFF(return_date, rental_date))",
+      "description": "Average rental duration in days",
+      "type": "avg",
+      "properties": {
+        "unit": "days",
+        "aggregation": "average"
+      }
+    }
+  ],
+  "dimensions": [
+    {
+      "name": "rental_period",
+      "modelName": "rental",
+      "type": "time",
+      "description": "Time dimensions for rental analysis",
+      "hierarchy": [
+        {"level": "year", "expression": "YEAR(rental_date)"},
+        {"level": "quarter", "expression": "QUARTER(rental_date)"},
+        {"level": "month", "expression": "MONTH(rental_date)"},
+        {"level": "day", "expression": "DAY(rental_date)"}
+      ],
+      "properties": {
+        "time_zone": "UTC",
+        "granularity": "day"
+      }
+    },
+    {
+      "name": "customer_segment",
+      "modelName": "customer",
+      "type": "categorical",
+      "description": "Customer segmentation for analysis",
+      "hierarchy": [
+        {"level": "region", "expression": "customer.region"},
+        {"level": "city", "expression": "customer.city"},
+        {"level": "neighborhood", "expression": "customer.neighborhood"}
+      ],
+      "properties": {
+        "segmentation_type": "geographic"
+      }
+    }
+  ],
+  "businessTerms": {
+    "revenue": ["income", "sales", "earnings", "proceeds"],
+    "customer_lifetime_value": ["CLV", "customer_value", "lifetime_value"],
+    "churn_rate": ["attrition", "retention_rate", "customer_loss"],
+    "rental_duration": ["loan_period", "rental_length", "duration"]
+  }
+}

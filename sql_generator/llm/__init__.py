@@ -1,7 +1,20 @@
-"""LLM integration modules."""
+"""
+LLM Integration for SQL Generation
+Local Ollama models - completely free
+"""
 
-from .sql_prompt_generator import SQLPromptGenerator
+from .provider import (
+    LLMProvider,
+    OllamaProvider,
+    get_llm_provider
+)
+
+# Import prompts submodule
+from . import prompts
 
 __all__ = [
-    "SQLPromptGenerator",
+    "LLMProvider",
+    "OllamaProvider",
+    "get_llm_provider",
+    "prompts",
 ]

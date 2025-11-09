@@ -1,0 +1,87 @@
+{
+  "project_id": "adventureworks",
+  "schema_version": "1.0",
+  "description": "Historical queries and successful SQL patterns for AdventureWorks database",
+  "queries": [
+    {
+      "id": "books_count",
+      "question": "How many books are there?",
+      "sql": "SELECT COUNT(*) FROM book",
+      "variations": [
+        "What books do we have?",
+        "Show me all books",
+        "List books",
+        "How many books in total?"
+      ],
+      "tables_used": ["book"],
+      "category": "aggregation",
+      "popularity": 150,
+      "last_used": "2025-11-09",
+      "confidence": 0.95
+    },
+    {
+      "id": "customer_sales",
+      "question": "What are the total sales by customer?",
+      "sql": "SELECT c.CustomerID, SUM(soh.TotalDue) as TotalSales FROM Sales.Customer c JOIN Sales.SalesOrderHeader soh ON c.CustomerID = soh.CustomerID GROUP BY c.CustomerID",
+      "variations": [
+        "Show customer sales totals",
+        "Total sales per customer",
+        "Customer sales summary",
+        "Which customers have the highest sales?"
+      ],
+      "tables_used": ["Customer", "SalesOrderHeader"],
+      "category": "aggregation",
+      "popularity": 89,
+      "last_used": "2025-11-08",
+      "confidence": 0.92
+    },
+    {
+      "id": "product_inventory",
+      "question": "What products are in stock?",
+      "sql": "SELECT p.Name, p.ProductNumber, pi.Quantity FROM Production.Product p JOIN Production.ProductInventory pi ON p.ProductID = pi.ProductID WHERE pi.Quantity > 0",
+      "variations": [
+        "Show available products",
+        "Products with inventory",
+        "What do we have in stock?",
+        "Available inventory"
+      ],
+      "tables_used": ["Product", "ProductInventory"],
+      "category": "filtering",
+      "popularity": 67,
+      "last_used": "2025-11-07",
+      "confidence": 0.88
+    },
+    {
+      "id": "employee_departments",
+      "question": "Which employees work in each department?",
+      "sql": "SELECT d.Name as Department, e.JobTitle, p.FirstName, p.LastName FROM HumanResources.Employee e JOIN HumanResources.EmployeeDepartmentHistory edh ON e.BusinessEntityID = edh.BusinessEntityID JOIN HumanResources.Department d ON edh.DepartmentID = d.DepartmentID JOIN Person.Person p ON e.BusinessEntityID = p.BusinessEntityID WHERE edh.EndDate IS NULL",
+      "variations": [
+        "Show department employees",
+        "Employees by department",
+        "Who works where?",
+        "Department staffing"
+      ],
+      "tables_used": ["Employee", "EmployeeDepartmentHistory", "Department", "Person"],
+      "category": "relationships",
+      "popularity": 45,
+      "last_used": "2025-11-06",
+      "confidence": 0.85
+    },
+    {
+      "id": "sales_trends",
+      "question": "What are the monthly sales trends?",
+      "sql": "SELECT YEAR(OrderDate) as Year, MONTH(OrderDate) as Month, SUM(TotalDue) as MonthlySales FROM Sales.SalesOrderHeader GROUP BY YEAR(OrderDate), MONTH(OrderDate) ORDER BY Year, Month",
+      "variations": [
+        "Monthly sales analysis",
+        "Sales by month",
+        "Sales trends over time",
+        "Monthly revenue"
+      ],
+      "tables_used": ["SalesOrderHeader"],
+      "category": "time_series",
+      "popularity": 78,
+      "last_used": "2025-11-05",
+      "confidence": 0.90
+    }
+  ]
+}
